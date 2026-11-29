@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chiyo's Dad: Hallo Everynyan Mirror</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app-shell">
+      <!-- Top-Left Floating Retro XP Webcam PiP Window -->
+      <aside id="pip-window" class="xp-window" aria-label="Webcam Preview">
+        <div class="xp-titlebar">
+          <div class="xp-titlebar-left">
+            <span>📹</span>
+            <span>Camera_Mirror.exe</span>
+          </div>
+          <div class="xp-titlebar-actions">
+            <button id="wireframe-toggle-btn" class="xp-mini-btn active" type="button" title="Toggle MediaPipe landmarks">
+              Mesh
+            </button>
+            <button id="split-toggle-btn" class="xp-mini-btn" type="button" title="Toggle Split-Screen / PiP">
+              Split
+            </button>
+          </div>
+        </div>
+        <div id="pip-viewport">
+          <video id="webcam-video" playsinline muted autoplay></video>
+          <canvas id="pip-canvas" width="320" height="240"></canvas>
+        </div>
+        <div class="pip-status-strip">
+          <span>
+            <span id="tracking-dot" class="status-dot"></span>
+            <span id="tracking-label">Idle</span>
+          </span>
+          <span id="fps-label">-- FPS</span>
+        </div>
+      </aside>
+
+      <!-- Full-Bleed Vaporwave Dreamscape Canvas -->
+      <main id="dream-stage">
+        <canvas id="dream-canvas"></canvas>
+      </main>
+    </div>
+
+    <!-- Top-Right Dreamscape Sticker Book HUD -->
+    <section id="sticker-hud" aria-label="Dreamscape Sticker Book">
+      <button id="sticker-toggle-btn" class="sticker-badge-btn" type="button">
+        <span>📖 Dreamscape Sticker Book</span>
+        <span id="sticker-count-badge" class="sticker-count-pill">0/5</span>
+      </button>
+
+      <div id="sticker-panel" class="xp-window hidden">
+        <div class="xp-titlebar">
+          <div class="xp-titlebar-left">
+            <span>🌟</span>
+            <span>4-Panel Manga Checklist</span>
+          </div>
+        </div>
+        <div id="sticker-checklist" class="sticker-panel-body"></div>
+      </div>
+    </section>
+
+    <!-- Sandbox / Manual Override Controls Drawer (FR-1.2) -->
+    <section id="sandbox-drawer" class="xp-window hidden" aria-label="Sandbox Controls">
+      <div class="xp-titlebar">
+        <div class="xp-titlebar-left">
+          <span>🎛️</span>
+          <span>Sandbox Expression Deck</span>
+        </div>
+        <div class="xp-titlebar-actions">
+          <button id="sandbox-close-btn" class="xp-mini-btn" type="button">X</button>
+        </div>
+      </div>
+      <div class="sandbox-body">
+        <div class="sandbox-quick-buttons">
+          <button id="btn-trigger-welcome" class="xp-btn xp-btn-primary" type="button">
+            🙏 Trigger Welcome
+          </button>
+          <button id="btn-preset-yawn" class="xp-btn" type="button">😲 Yawn</button>
+          <button id="btn-preset-squint" class="xp-btn" type="button">🕊️ Squint</button>
+          <button id="btn-preset-gremlin" class="xp-btn" type="button">😼 Gremlin</button>
+          <button id="btn-preset-mach10" class="xp-btn" type="button">🏃 Mach 10</button>
+          <button id="btn-preset-reset" class="xp-btn" type="button">😐 Reset</button>
+        </div>
+
+        <label class="slider-row">
+          <span>Jaw Open</span>
+          <input id="sl-jaw" type="range" min="0" max="1" step="0.01" value="0" />
+          <span id="val-jaw">0.00</span>
+        </label>
+        <label class="slider-row">
+          <span>Mouth Funnel</span>
+          <input id="sl-funnel" type="range" min="0" max="1" step="0.01" value="0" />
+          <span id="val-funnel">0.00</span>
+        </label>
+        <label class="slider-row">
+          <span>Smile (:3)</span>
+          <input id="sl-smile" type="range" min="0" max="1" step="0.01" value="0" />
+          <span id="val-smile">0.00</span>
+        </label>
+        <label class="slider-row">
+          <span>Eye Squint</span>
+          <input id="sl-squint" type="range" min="0" max="1" step="0.01" value="0" />
+          <span id="val-squint">0.00</span>
+        </label>
+        <label class="slider-row">
+          <span>Brow Shock</span>
+          <input id="sl-brow" type="range" min="0" max="1" step="0.01" value="0" />
+          <span id="val-brow">0.00</span>
+        </label>
+        <label class="slider-row">
+          <span>Head Yaw (°)</span>
+          <input id="sl-yaw" type="range" min="-55" max="55" step="1" value="0" />
+          <span id="val-yaw">0°</span>
+        </label>
+        <label class="slider-row">
+          <span>Head Roll (°)</span>
+          <input id="sl-roll" type="range" min="-35" max="35" step="1" value="0" />
+          <span id="val-roll">0°</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Gesture Guide Popover -->
+    <div id="gesture-guide-popover" class="xp-window hidden">
+      <div class="xp-titlebar">
+        <div class="xp-titlebar-left">
+          <span>✨</span>
+          <span>Dreamscape Gesture &amp; Combo Guide</span>
+        </div>
+        <button id="guide-close-btn" class="xp-mini-btn" type="button">X</button>
+      </div>
+      <div id="gesture-guide-list" class="guide-list"></div>
+    </div>
+
+    <!-- Bottom Control Toolbar -->
+    <footer id="bottom-toolbar">
+      <div class="intensity-control">
+        <label for="dream-intensity-slider">Dream Intensity</label>
+        <input id="dream-intensity-slider" type="range" min="0" max="100" value="35" />
+        <span id="dream-intensity-label" class="intensity-tag">35% Afternoon Walk</span>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <button id="guide-toggle-btn" class="toolbar-btn" type="button">❓ Gesture Guide</button>
+      <button id="snapshot-btn" class="toolbar-btn" type="button">📸 Snapshot</button>
+      <button id="sandbox-toggle-btn" class="toolbar-btn" type="button">🎛️ Sandbox</button>
+      <button id="pip-toggle-btn" class="toolbar-btn active" type="button">📹 PiP</button>
+      <button id="audio-toggle-btn" class="toolbar-btn active" type="button">🔊 Sound On</button>
+    </footer>
+
+    <!-- Unlock Toast -->
+    <div id="unlock-toast" class="hidden"></div>
+
+    <!-- Onboarding Modal (Windows XP Dialog) -->
+    <div id="onboarding-overlay">
+      <div class="xp-window onboarding-dialog" role="dialog" aria-modal="true" aria-labelledby="xp-dialog-title">
+        <div class="xp-titlebar">
+          <div class="xp-titlebar-left">
+            <span>🐱</span>
+            <span id="xp-dialog-title">Hallo_Everynyan_Setup.exe</span>
+          </div>
+        </div>
+        <div class="onboarding-body">
+          <div class="onboarding-hero">
+            <div class="onboarding-avatar-badge">
+              <img src="./assets/chiyos-dad.webp" alt="Chiyo's Dad" />
+            </div>
+            <div>
+              <h1>Chiyo's Dad: Hallo Everynyan Mirror</h1>
+              <p>2002 Azumanga Dreamscape Expression &amp; Welcome Gesture AR Toy</p>
+            </div>
+          </div>
+
+          <div class="privacy-box">
+            <strong>100% On-Device Privacy:</strong> Your webcam video and MediaPipe face/hand
+            landmarks run entirely inside your browser via WebAssembly. Zero frames or biometric
+            data ever leave your computer.
+          </div>
+
+          <div id="onboarding-error" class="privacy-box hidden" style="border-color: #c9302c; color: #8c1d18;"></div>
+
+          <div id="onboarding-loading" class="loading-box hidden">
+            <div id="loading-status-text" class="loading-status-text">
+              Initializing MediaPipe WASM binaries &amp; .task models...
+            </div>
+            <div class="xp-progress-track">
+              <div class="xp-progress-bar"></div>
+            </div>
+          </div>
+
+          <div class="onboarding-actions">
+            <button id="enter-sandbox-btn" class="xp-btn" type="button">
+              Use Sandbox Mode (No Camera)
+            </button>
+            <button id="enter-camera-btn" class="xp-btn xp-btn-primary" type="button">
+              Enter Dreamscape (Enable Camera)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VHS Polaroid Snapshot Preview Modal -->
+    <div id="snapshot-modal" class="hidden" role="dialog" aria-modal="true">
+      <div class="xp-window snapshot-dialog">
+        <div class="xp-titlebar">
+          <div class="xp-titlebar-left">
+            <span>📼</span>
+            <span id="snapshot-modal-title">VHS Polaroid Viewer</span>
+          </div>
+          <button id="snapshot-close-btn" class="xp-mini-btn" type="button">X</button>
+        </div>
+        <div class="snapshot-dialog-body">
+          <img id="snapshot-modal-img" alt="2002 VHS Polaroid Snapshot" />
+          <div class="snapshot-modal-footer">
+            <span id="snapshot-modal-caption"></span>
+            <button id="snapshot-download-btn" class="xp-btn xp-btn-primary" type="button">
+              ⬇ Download PNG
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
